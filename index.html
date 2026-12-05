@@ -82,47 +82,46 @@ function drawCalendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth()
 function moveMonth(n){monthCursor.setMonth(monthCursor.getMonth()+n);drawCalendar()}
 function drawChart(){let base=new Date(),day=base.getDay(),monday=new Date(base);monday.setDate(base.getDate()+(day===0?-6:1-day));let labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],vals=labels.map((_,i)=>{let d=new Date(monday);d.setDate(monday.getDate()+i);let iso=localDate(d);return state.workouts.filter(w=>w.date===iso).reduce((s,w)=>s+Number(w.duration||0),0)}),max=Math.max(...vals,40);document.getElementById('chart').innerHTML=vals.map((v,i)=>`<div class="bar ${v?'':'rest'}" style="height:${Math.max(8,v/max*120)}px"><span>${labels[i]}</span></div>`).join('');document.getElementById('weekTotal').textContent=vals.reduce((a,b)=>a+b,0)+' мин'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-// Orthographic SVG projection of continuous parametric surfaces.
-// Every ring and meridian shares the same vertices, so edits cannot detach the grid.
+// One closed anatomical surface, joined before projection with smooth distance unions.
 const AVATAR_LIMITS={height:[100,230],weight:[25,250],chest:[40,180],waist:[35,180],hips:[45,190]};
-let avatarAngle=0.25,avatarFrame=0;
+let avatarAngle=.25,avatarFrame=0,avatarCache=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function safeProfile(p){const clean={};for(const k in AVATAR_LIMITS){const [lo,hi]=AVATAR_LIMITS[k];clean[k]=clamp(Number.isFinite(Number(p[k]))?Number(p[k]):defaults.profile[k],lo,hi)}return clean}
-function avatarGeometry(input,angle=avatarAngle){
-  const p=safeProfile(input),scale=170/p.height;
-  const chest=clamp(39*p.chest/88*scale,26,64),waist=clamp(30*p.waist/72*scale,21,63),hip=clamp(37*p.hips/96*scale,27,65);
-  // Weight adjusts limb fullness gently; direct measurements control the torso.
-  const fullness=clamp(Math.sqrt(p.weight/64)*scale,.78,1.3),thigh=hip*.49,legCenter=hip*.51;
-  const ca=Math.cos(angle),sa=Math.sin(angle),vertices=[],paths=[];
-  const project=([x,y,z])=>[x*ca+z*sa,y-z*.055];
-  function curve(knots,t){const f=t*(knots.length-1),i=Math.min(knots.length-2,Math.floor(f)),u=f-i,s=u*u*(3-2*u);return knots[i].map((v,k)=>v+(knots[i+1][k]-v)*s)}
-  function surface(knots,rows=22,cols=24){
-    const grid=[];
-    for(let i=0;i<=rows;i++){
-      const [x,y,z,rx,rz]=curve(knots,i/rows),row=[];
-      for(let j=0;j<=cols;j++){const a=j/cols*Math.PI*2;const v=project([x+rx*Math.cos(a),y,z+rz*Math.sin(a)]);row.push(v);vertices.push(v)}grid.push(row)
-    }
-    const line=(pts,kind,opacity)=>paths.push({d:pts.map((v,i)=>(i?'L':'M')+v.map(n=>n.toFixed(2)).join(',')).join(''),kind,opacity});
-    for(let i=0;i<=rows;i++)line(grid[i],'ring',.45);
-    for(let j=0;j<cols;j++)line(grid.map(r=>r[j]),'meridian',Math.sin(j/cols*Math.PI*2+angle)>0?.7:.18);
-  }
-  // Neck continues through the upper torso; the shoulder root follows torso width.
-  surface([[0,79,0,12,10],[0,93,0,26,15],[0,108,0,chest,21],[0,132,0,chest*.98,23],[0,159,0,waist,20],[0,185,0,waist*.99,20],[0,210,0,hip,24],[0,231,0,hip*.84,23]],28);
-  const shoulder=Math.max(chest*.9,waist*.87),armClear=Math.max(chest,waist)+15;
+function anatomicalSurface(input){
+  const p=safeProfile(input),scale=170/p.height,chest=clamp(p.chest/88*scale,.78,1.52),waist=clamp(p.waist/72*scale,.72,1.7),hips=clamp(p.hips/96*scale,.78,1.52);
+  const bulk=clamp(Math.sqrt(p.weight/64)*scale,.78,1.32),leg=clamp((hips+bulk)*.5,.8,1.4),shoulder=32*chest,armX=Math.max(shoulder+7,30*waist+6),legX=17*hips,primitives=[];
+  function ell(x,y,z,rx,ry,rz){primitives.push({kind:0,x,y,z,rx,ry,rz})}
+  function bone(a,b,ra,rb){const v=b.map((n,i)=>n-a[i]);primitives.push({kind:1,a,v,l:v.reduce((s,n)=>s+n*n,0),ra,rb})}
+  ell(0,29,-1,17,23,17);ell(0,47,2,12.5,15,12);ell(0,42,12,10,12,7);ell(0,40,18,3.8,5,4);ell(0,64,-1,9,16,9);
+  ell(0,108,0,33*chest,32,18*Math.sqrt(chest));ell(0,149,0,26*waist,32,16*Math.sqrt(waist));ell(0,187,-1,33*hips,30,21*Math.sqrt(hips));ell(0,86,-4,25*chest,15,13);
   for(const sign of [-1,1]){
-    surface([[sign*shoulder,103,0,12*fullness,12*fullness],[sign*(armClear-4),126,0,11*fullness,11*fullness],[sign*(armClear+14),153,0,8.5*fullness,8.5*fullness],[sign*(armClear+26),179,1,7.5*fullness,7*fullness],[sign*(armClear+35),203,2,5,5],[sign*(armClear+40),214,3,6,3.8],[sign*(armClear+45),225,3,2,2]],25,16);
-    surface([[sign*legCenter,225,0,thigh,22],[sign*(legCenter+2),247,0,thigh*.95,22],[sign*(legCenter+4),275,0,thigh*.75,18],[sign*(legCenter+6),306,0,thigh*.54,13],[sign*(legCenter+6),330,1,thigh*.63,15],[sign*(legCenter+6),355,1,thigh*.45,11],[sign*(legCenter+6),383,0,7,8],[sign*(legCenter+7),395,7,8,15],[sign*(legCenter+8),400,10,7,17]],32,20);
+    ell(sign*shoulder,89,0,12*bulk,17,12*bulk);
+    bone([sign*(shoulder+2),94,0],[sign*(armX+13),151,0],10*bulk,7.3*bulk);ell(sign*(armX+13),151,0,8*bulk,9,8*bulk);
+    bone([sign*(armX+13),154,0],[sign*(armX+28),207,1],7.8*bulk,4.5*bulk);
+    ell(sign*(armX+31),219,1,6.1,12,3.8);
+    for(let i=0;i<4;i++){const x=armX+27+i*2.7;bone([sign*x,223,1],[sign*(x+2.5),234-Math.abs(1.3-i)*2,1],1.7,1.3)}
+    bone([sign*(armX+26),214,2],[sign*(armX+21),223,3],2.7,1.8);
+    bone([sign*legX,202,-1],[sign*(legX+4),288,1],17*leg,10*leg);ell(sign*(legX+4),288,2,10*leg,12,10*leg);
+    ell(sign*(legX+5),319,-2,11*leg,28,12*leg);bone([sign*(legX+4),300,-1],[sign*(legX+6),376,0],10*leg,5.5*leg);
+    ell(sign*(legX+6),380,0,6.5,10,8);ell(sign*(legX+7),389,8,7.8,7,17);ell(sign*(legX+7),391,18,7.5,5,11);
   }
-  surface([[0,12,0,2,2],[0,17,0,13,12],[0,28,0,19,17],[0,43,0,20,18],[0,58,0,17,17],[0,70,1,11,11],[0,79,0,10,9]],22,24);
-  return {paths,vertices,profile:p};
+  function field(x,y,z){let d=1e3;for(const s of primitives){let q;if(s.kind===0){const a=(x-s.x)/s.rx,b=(y-s.y)/s.ry,c=(z-s.z)/s.rz,k0=Math.sqrt(a*a+b*b+c*c),k1=Math.sqrt((a/s.rx)**2+(b/s.ry)**2+(c/s.rz)**2);q=k1>1e-8?k0*(k0-1)/k1:-Math.min(s.rx,s.ry,s.rz)}else{const x0=x-s.a[0],y0=y-s.a[1],z0=z-s.a[2],t=clamp((x0*s.v[0]+y0*s.v[1]+z0*s.v[2])/s.l,0,1);q=Math.hypot(x0-s.v[0]*t,y0-s.v[1]*t,z0-s.v[2]*t)-(s.ra+(s.rb-s.ra)*t)}const k=4.5,h=Math.max(k-Math.abs(d-q),0)/k;d=Math.min(d,q)-h*h*k*.25}return d}
+  const step=4,xmin=-124,ymin=-4,zmin=-44,nx=63,ny=103,nz=23,values=new Float32Array(nx*ny*nz),index=(x,y,z)=>(y*nz+z)*nx+x;
+  for(let y=0;y<ny;y++)for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const v=field(xmin+x*step,ymin+y*step,zmin+z*step);values[index(x,y,z)]=Math.abs(v)<.001?.001:v}
+  const corners=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],tetra=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]],vertices=[],triangles=[],edgeCache=new Map(),vertexCache=new Map();
+  function crossing(a,b){const ia=Math.min(a.id,b.id),ib=Math.max(a.id,b.id),key=ia+':'+ib;if(edgeCache.has(key))return edgeCache.get(key);const t=a.v/(a.v-b.v),point=a.p.map((n,i)=>n+(b.p[i]-n)*t),pointKey=point.map(n=>n.toFixed(10)).join(","),id=vertexCache.has(pointKey)?vertexCache.get(pointKey):vertices.length;if(id===vertices.length){vertices.push(point);vertexCache.set(pointKey,id)}edgeCache.set(key,id);return id}
+  function emit(ids){const [a,b,c]=ids.map(i=>vertices[i]),u=b.map((n,i)=>n-a[i]),v=c.map((n,i)=>n-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],length=Math.hypot(...n);if(length<1e-14)return;const normal=n.map(v=>v/length),center=a.map((n,i)=>(n+b[i]+c[i])/3);if(field(...center.map((v,i)=>v+normal[i]*.3))<field(...center.map((v,i)=>v-normal[i]*.3))){ids=[ids[0],ids[2],ids[1]];normal.forEach((v,i)=>normal[i]=-v)}triangles.push({ids,normal})}
+  for(let y=0;y<ny-1;y++)for(let z=0;z<nz-1;z++)for(let x=0;x<nx-1;x++){const cube=corners.map(([dx,dy,dz])=>{const id=index(x+dx,y+dy,z+dz);return {id,v:values[id],p:[xmin+(x+dx)*step,ymin+(y+dy)*step,zmin+(z+dz)*step]}});if(cube.every(c=>c.v>0)||cube.every(c=>c.v<=0))continue;for(const ids of tetra){const inside=ids.map(i=>cube[i]).filter(c=>c.v<=0),outside=ids.map(i=>cube[i]).filter(c=>c.v>0);if(!inside.length||!outside.length)continue;if(inside.length===1){emit(outside.map(c=>crossing(inside[0],c)))}else if(inside.length===3){emit(inside.map(c=>crossing(outside[0],c)))}else{const a=crossing(inside[0],outside[0]),b=crossing(inside[0],outside[1]),c=crossing(inside[1],outside[0]),d=crossing(inside[1],outside[1]);emit([a,b,c]);emit([b,d,c])}}}
+  return {vertices,triangles,profile:p};
 }
-function updateAvatar(input=state.profile){
-  const svg=document.getElementById('meshAvatar');if(!svg)return;
-  const geometry=avatarGeometry(input);
-  // Shared coordinates preserve attachment at every measurement; no CSS scaling of body parts.
-  svg.innerHTML='<ellipse cx="0" cy="407" rx="68" ry="6" fill="#b9c9de" opacity=".15"/>'+geometry.paths.map(p=>`<path d="${p.d}" fill="none" stroke="currentColor" stroke-width="${p.kind==='ring'?.65:.7}" opacity="${p.opacity}" vector-effect="non-scaling-stroke"/>`).join('');
-  svg.dataset.height=geometry.profile.height;
+function avatarGeometry(input,angle=avatarAngle){
+  const p=safeProfile(input),key=JSON.stringify(p);if(avatarCache?.key!==key)avatarCache={key,...anatomicalSurface(p)};
+  const ca=Math.cos(angle),sa=Math.sin(angle),project=([x,y,z])=>[x*ca+z*sa,y-z*.055],vertices=avatarCache.vertices.map(project),paths=[],faces=[];
+  for(const tri of avatarCache.triangles){const facing=tri.normal[2]*ca-tri.normal[0]*sa;if(facing<=.015)continue;const pts=tri.ids.map(i=>avatarCache.vertices[i]),d=tri.ids.map((id,i)=>(i?'L':'M')+vertices[id].map(n=>n.toFixed(2)).join(',')).join('')+'Z',depth=pts.reduce((a,v)=>a+v[2]*ca-v[0]*sa,0)/3,shade=Math.round(230+clamp(facing,0,1)*18);faces.push({d,depth,fill:`rgb(${shade-8},${shade-3},${shade+2})`});
+    for(const axis of [0,1]){const spacing=axis===1?7:5,low=Math.min(...pts.map(v=>v[axis])),high=Math.max(...pts.map(v=>v[axis]));for(let plane=Math.ceil(low/spacing)*spacing;plane<high;plane+=spacing){const hits=[];for(let i=0;i<3;i++){const a=pts[i],b=pts[(i+1)%3];if((a[axis]<=plane&&b[axis]>plane)||(b[axis]<=plane&&a[axis]>plane)){const t=(plane-a[axis])/(b[axis]-a[axis]);hits.push(project(a.map((n,k)=>n+(b[k]-n)*t)))}}if(hits.length===2)paths.push({d:'M'+hits[0].map(n=>n.toFixed(2)).join(',')+'L'+hits[1].map(n=>n.toFixed(2)).join(','),kind:'grid',opacity:.49})}}
+  }faces.sort((a,b)=>a.depth-b.depth);return {vertices,paths,faces,profile:p};
 }
+function updateAvatar(input=state.profile){const svg=document.getElementById('meshAvatar');if(!svg)return;const geometry=avatarGeometry(input);svg.innerHTML='<ellipse cx="0" cy="402" rx="54" ry="5" fill="#b9c9de" opacity=".17"/>'+geometry.faces.map(p=>`<path d="${p.d}" fill="${p.fill}" stroke="${p.fill}" stroke-width=".45"/>`).join('')+geometry.paths.map(p=>`<path d="${p.d}" fill="none" stroke="currentColor" stroke-width=".65" opacity="${p.opacity}" vector-effect="non-scaling-stroke"/>`).join('');svg.dataset.height=geometry.profile.height}
 function setAvatarAngle(value){avatarAngle=Number(value);updateAvatar();document.querySelectorAll('.view-button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.angle)===avatarAngle))}
 function previewProfile(){cancelAnimationFrame(avatarFrame);avatarFrame=requestAnimationFrame(()=>{const p={...state.profile};for(const k in AVATAR_LIMITS){const el=document.getElementById('f-'+k);if(el?.value&&el.validity.valid)p[k]=Number(el.value)}updateAvatar(p)})}
 
