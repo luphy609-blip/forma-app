@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#f4f7fb" />
   <title>forma — здоровье и движение</title>
   <style>
+    .hero-card{min-height:440px!important}.hero-copy{max-width:45%}.person-wrap.mesh-wrap{right:-2%;bottom:42px;width:62%;height:88%;pointer-events:none}.mesh-person{color:#57718e;filter:none;height:100%!important;width:100%;overflow:visible}.avatar-views{position:absolute;bottom:15px;right:20px;display:flex;gap:3px;padding:4px;border:1px solid white;background:rgba(255,255,255,.66);border-radius:18px;z-index:3}.view-button{min-width:36px;padding:7px 10px;border-radius:13px;font-size:10px;background:transparent;color:#7a8a9e}.view-button.selected{background:#e8effb;color:#41639c}.tag{max-width:155px;line-height:1.5}.tag .dot{flex-shrink:0}.field-error{font-size:12px;color:#a23a3a;min-height:18px}.field input:invalid{border-color:#d6a0a0}
+    @media(max-width:720px){.hero-card{min-height:365px!important}.hero-copy{max-width:43%}.person-wrap.mesh-wrap{right:-3%;width:65%;height:87%;bottom:37px}.hero-copy .height-big{font-size:30px}.hero-copy .tag{font-size:10px;max-width:125px}.avatar-views{right:18px;bottom:12px}}
+
     :root{--ink:#17202d;--muted:#87909d;--blue:#477cff;--green:#61bf99;--lav:#a99df5;--glass:rgba(255,255,255,.72);--line:rgba(255,255,255,.9);--shadow:0 12px 35px rgba(49,72,112,.09);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:var(--ink)}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 5%,#fff 0,transparent 35%),radial-gradient(ellipse at 90% 30%,#e9f4ff 0,transparent 38%),linear-gradient(145deg,#f5f7fb,#edf2f8);padding:24px 18px 110px}
     button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{max-width:1080px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 24px}.brand{font-size:23px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--blue)}.date{color:var(--muted);font-size:13px;margin-top:3px}.avatar-btn{width:44px;height:44px;border-radius:50%;background:var(--glass);box-shadow:var(--shadow);border:1px solid var(--line);font-size:18px}
@@ -25,7 +28,8 @@
     <h1>Твоё самочувствие</h1><p class="subtitle">Небольшой обзор дня — в твоём ритме.</p>
     <div class="hero-grid">
       <article class="glass hero-card"><div class="hero-copy"><div class="eyebrow">ТВОЙ АВАТАР</div><div class="height-big"><span id="homeHeight">170</span><span class="unit"> см</span></div><div class="metric">Вес <b id="homeWeight">64</b> кг</div><div class="tag"><i class="dot"></i> Модель по твоим параметрам</div></div>
-        <div class="person-wrap"><svg class="person" viewBox="0 0 220 380" role="img" aria-label="Стилизованный векторный силуэт человека"><defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f6cfb7"/><stop offset="1" stop-color="#e8b99e"/></linearGradient><linearGradient id="shirt" x1="0" x2="1"><stop stop-color="#91b2ff"/><stop offset="1" stop-color="#b5aaf8"/></linearGradient></defs><ellipse cx="111" cy="367" rx="68" ry="9" fill="#d8e4f2" opacity=".8"/><path id="legs" d="M77 229 Q108 219 145 229 L141 326 Q140 342 133 361 L111 361 L107 291 L99 361 L77 361 Q74 345 74 326Z" fill="#526787"/><path id="torso" d="M80 90 Q110 80 140 90 L153 145 Q149 175 143 220 Q111 233 76 220 Q70 177 67 145Z" fill="url(#shirt)"/><path d="M79 97 Q60 104 55 131 L46 184 Q44 195 52 198 Q59 199 63 187 L79 145Z" fill="url(#skin)"/><path d="M141 97 Q161 104 166 131 L175 184 Q177 195 169 198 Q162 199 158 187 L142 145Z" fill="url(#skin)"/><path d="M95 67 L126 67 L130 91 Q112 104 91 91Z" fill="url(#skin)"/><path d="M82 34 Q82 11 109 10 Q139 10 140 38 L137 58 Q134 78 112 81 Q88 78 84 58Z" fill="url(#skin)"/><path d="M82 43 Q73 19 95 8 Q122 -2 139 15 Q149 27 140 45 Q135 31 123 26 Q106 22 91 34Z" fill="#5a4a48"/><path d="M97 48 Q101 45 105 48 M119 48 Q123 45 127 48" stroke="#5d4b48" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M104 63 Q111 67 119 63" stroke="#bd7f78" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M79 97 Q109 110 142 97" stroke="#fff" stroke-opacity=".65" stroke-width="2" fill="none"/></svg></div>
+        <div class="person-wrap mesh-wrap"><svg id="meshAvatar" class="person mesh-person" viewBox="-150 0 300 422" role="img" aria-label="Векторная сетчатая модель тела по введённым параметрам"></svg></div>
+        <div class="avatar-views" role="group" aria-label="Ракурс модели"><button class="view-button" data-angle="0" onclick="setAvatarAngle(0)">Спереди</button><button class="view-button selected" data-angle="0.25" onclick="setAvatarAngle(0.25)">¾</button><button class="view-button" data-angle="1.15" onclick="setAvatarAngle(1.15)">Сбоку</button></div>
       </article>
       <div class="side-stack">
         <article class="glass stats-card"><div class="eyebrow">ПИТАНИЕ СЕГОДНЯ</div><div class="stat-row" style="margin-top:12px"><div><div class="stat-value"><span id="homeKcal">0</span><span class="unit"> ккал</span></div><div class="stat-label">записано за день</div></div><div class="ring" id="calRing"><span id="ringText">0%</span></div></div><div class="progress"><i id="calBar"></i></div><div class="split"><span>Цель <b id="goalText">2000</b></span><span>Осталось <b id="leftText">2000</b></span></div></article>
@@ -57,14 +61,14 @@ function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return localDate()}
 function kcal(){return state.meals.filter(x=>x.date===today()).reduce((a,x)=>a+Number(x.kcal||0),0)}
-function updateAvatar(){const p=state.profile,torso=document.getElementById('torso'),person=document.querySelector('.person');if(!torso||!person)return;const chest=Math.max(.82,Math.min(1.2,p.chest/88)),waist=Math.max(.78,Math.min(1.25,p.waist/72)),hips=Math.max(.8,Math.min(1.22,p.hips/96)),c=39*chest,w=32*waist,h=34*hips;torso.setAttribute('d',`M${110-c*.68} 91 Q110 80 ${110+c*.68} 91 L${110+c} 143 Q${110+c*.96} 157 ${110+w} 176 Q${110+w+2} 195 ${110+h} 220 Q110 233 ${110-h} 220 Q${110-w-2} 195 ${110-w} 176 Q${110-c*.96} 157 ${110-c} 143Z`);person.style.height=`${Math.max(84,Math.min(110,p.height/170*100))}%`}
 function render(){const p=state.profile;updateAvatar();['homeHeight'].forEach(id=>document.getElementById(id).textContent=p.height);['homeWeight','quickWeight'].forEach(id=>document.getElementById(id).textContent=p.weight);let total=kcal(),goal=Number(state.goal)||0,pct=goal?Math.min(100,Math.round(total/goal*100)):0,left=goal?Math.max(0,goal-total):null;document.getElementById('homeKcal').textContent=total;document.getElementById('foodTotal').textContent=total;document.getElementById('goalText').textContent=goal||'—';document.getElementById('leftText').textContent=left===null?'—':left;document.getElementById('foodLeft').textContent=left===null?'—':left;document.getElementById('ringText').textContent=pct+'%';document.getElementById('foodPercent').textContent=pct+'%';document.getElementById('calRing').style.setProperty('--progress',pct+'%');document.getElementById('foodRing').style.setProperty('--progress',pct+'%');document.getElementById('calBar').style.width=pct+'%';document.getElementById('todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(new Date());drawMeals();drawWorkouts();drawCalendar();drawChart()}
 function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));window.scrollTo({top:0,behavior:'smooth'})}
 function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.add('show')}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
-function openProfile(){let p=state.profile;openModal('Параметры тела',`<div class="fields-2">${field('Рост, см','height',p.height)}${field('Вес, кг','weight',p.weight)}${field('Грудь, см','chest',p.chest)}${field('Талия, см','waist',p.waist)}${field('Бёдра, см','hips',p.hips)}</div><div class="note">Силуэт приблизительно меняется по введённым обхватам и росту. Это иллюстрация для интерфейса, а не точное отображение тела или медицинская оценка.</div><button class="add-btn wide" onclick="saveProfile()">Сохранить параметры</button>`)}
-function field(label,key,value,type='number'){return `<div class="field"><label>${label}</label><input id="f-${key}" type="${type}" value="${value??''}" ${type==='number'?'min="0"':''}></div>`}
-function saveProfile(){for(const k of ['height','weight','chest','waist','hips']){const v=Number(document.getElementById('f-'+k).value);if(v>0)state.profile[k]=v}closeModal();save()}
+function closeModal(){cancelAnimationFrame(avatarFrame);updateAvatar();document.getElementById('modal').classList.remove('show')}
+function openProfile(){const p=state.profile;openModal('Параметры тела',`<div class="fields-2">${profileField('Рост, см','height',p.height)}${profileField('Вес, кг','weight',p.weight)}${profileField('Грудь, см','chest',p.chest)}${profileField('Талия, см','waist',p.waist)}${profileField('Бёдра, см','hips',p.hips)}</div><p class="field-error" id="profileError" aria-live="polite"></p><div class="note">Сетка плавно подстраивается под рост и обхваты; вес влияет на объём рук и ног. Модель приблизительная: одинаковым меркам может соответствовать разное телосложение.</div><button class="add-btn wide" onclick="saveProfile()">Сохранить параметры</button>`)}
+function profileField(label,key,value){const [lo,hi]=AVATAR_LIMITS[key];return `<div class="field"><label for="f-${key}">${label}</label><input id="f-${key}" type="number" inputmode="decimal" step="0.1" min="${lo}" max="${hi}" required value="${value}" oninput="previewProfile()"></div>`}
+function field(label,key,value,type='number'){return `<div class="field"><label for="f-${key}">${label}</label><input id="f-${key}" type="${type}" value="${value??''}" ${type==='number'?'min="0"':''}></div>`}
+function saveProfile(){const p={};for(const k in AVATAR_LIMITS){const el=document.getElementById('f-'+k);if(!el.checkValidity()){document.getElementById('profileError').textContent='Проверь значение и допустимый диапазон.';el.reportValidity();return}p[k]=Number(el.value)}state.profile=p;closeModal();save()}
 function openMeal(){openModal('Добавить приём пищи',`<div class="field"><label>Категория</label><select id="m-type" class="field-input"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></div>${field('Название блюда','m-name','','text')}${field('Калорийность, ккал (примерно)','m-kcal','','number')}<div class="note">Можно оставить калорийность пустой и просто записать еду.</div><button class="add-btn wide" onclick="addMeal()">Сохранить</button>`);document.querySelector('#m-type').style='width:100%;padding:13px;border:1px solid #e6ebf2;background:white;border-radius:14px'}
 function addMeal(){let name=document.getElementById('f-m-name').value.trim(),k=Number(document.getElementById('f-m-kcal').value)||0;if(!name)return;state.meals.unshift({id:Date.now(),type:document.getElementById('m-type').value,name,kcal:k,date:today()});closeModal();save()}
 function drawMeals(){const arr=state.meals.filter(x=>x.date===today());let el=document.getElementById('mealList');el.innerHTML=arr.length?arr.map(x=>`<article class="glass meal"><div class="meal-icon">${mealIcon(x.type)}</div><div class="meal-info"><div class="meal-title">${esc(x.name)}</div><div class="meal-meta">${x.type}${x.kcal?' · '+x.kcal+' ккал':''}</div></div><button class="link" onclick="removeMeal(${x.id})">×</button></article>`).join(''):'<article class="glass empty">Пока ничего не записано. Добавь первый приём пищи.</article>'}
@@ -78,6 +82,50 @@ function drawCalendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth()
 function moveMonth(n){monthCursor.setMonth(monthCursor.getMonth()+n);drawCalendar()}
 function drawChart(){let base=new Date(),day=base.getDay(),monday=new Date(base);monday.setDate(base.getDate()+(day===0?-6:1-day));let labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],vals=labels.map((_,i)=>{let d=new Date(monday);d.setDate(monday.getDate()+i);let iso=localDate(d);return state.workouts.filter(w=>w.date===iso).reduce((s,w)=>s+Number(w.duration||0),0)}),max=Math.max(...vals,40);document.getElementById('chart').innerHTML=vals.map((v,i)=>`<div class="bar ${v?'':'rest'}" style="height:${Math.max(8,v/max*120)}px"><span>${labels[i]}</span></div>`).join('');document.getElementById('weekTotal').textContent=vals.reduce((a,b)=>a+b,0)+' мин'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Orthographic SVG projection of continuous parametric surfaces.
+// Every ring and meridian shares the same vertices, so edits cannot detach the grid.
+const AVATAR_LIMITS={height:[100,230],weight:[25,250],chest:[40,180],waist:[35,180],hips:[45,190]};
+let avatarAngle=0.25,avatarFrame=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function safeProfile(p){const clean={};for(const k in AVATAR_LIMITS){const [lo,hi]=AVATAR_LIMITS[k];clean[k]=clamp(Number.isFinite(Number(p[k]))?Number(p[k]):defaults.profile[k],lo,hi)}return clean}
+function avatarGeometry(input,angle=avatarAngle){
+  const p=safeProfile(input),scale=170/p.height;
+  const chest=clamp(39*p.chest/88*scale,26,64),waist=clamp(30*p.waist/72*scale,21,63),hip=clamp(37*p.hips/96*scale,27,65);
+  // Weight adjusts limb fullness gently; direct measurements control the torso.
+  const fullness=clamp(Math.sqrt(p.weight/64)*scale,.78,1.3),thigh=hip*.49,legCenter=hip*.51;
+  const ca=Math.cos(angle),sa=Math.sin(angle),vertices=[],paths=[];
+  const project=([x,y,z])=>[x*ca+z*sa,y-z*.055];
+  function curve(knots,t){const f=t*(knots.length-1),i=Math.min(knots.length-2,Math.floor(f)),u=f-i,s=u*u*(3-2*u);return knots[i].map((v,k)=>v+(knots[i+1][k]-v)*s)}
+  function surface(knots,rows=22,cols=24){
+    const grid=[];
+    for(let i=0;i<=rows;i++){
+      const [x,y,z,rx,rz]=curve(knots,i/rows),row=[];
+      for(let j=0;j<=cols;j++){const a=j/cols*Math.PI*2;const v=project([x+rx*Math.cos(a),y,z+rz*Math.sin(a)]);row.push(v);vertices.push(v)}grid.push(row)
+    }
+    const line=(pts,kind,opacity)=>paths.push({d:pts.map((v,i)=>(i?'L':'M')+v.map(n=>n.toFixed(2)).join(',')).join(''),kind,opacity});
+    for(let i=0;i<=rows;i++)line(grid[i],'ring',.45);
+    for(let j=0;j<cols;j++)line(grid.map(r=>r[j]),'meridian',Math.sin(j/cols*Math.PI*2+angle)>0?.7:.18);
+  }
+  // Neck continues through the upper torso; the shoulder root follows torso width.
+  surface([[0,79,0,12,10],[0,93,0,26,15],[0,108,0,chest,21],[0,132,0,chest*.98,23],[0,159,0,waist,20],[0,185,0,waist*.99,20],[0,210,0,hip,24],[0,231,0,hip*.84,23]],28);
+  const shoulder=Math.max(chest*.9,waist*.87),armClear=Math.max(chest,waist)+15;
+  for(const sign of [-1,1]){
+    surface([[sign*shoulder,103,0,12*fullness,12*fullness],[sign*(armClear-4),126,0,11*fullness,11*fullness],[sign*(armClear+14),153,0,8.5*fullness,8.5*fullness],[sign*(armClear+26),179,1,7.5*fullness,7*fullness],[sign*(armClear+35),203,2,5,5],[sign*(armClear+40),214,3,6,3.8],[sign*(armClear+45),225,3,2,2]],25,16);
+    surface([[sign*legCenter,225,0,thigh,22],[sign*(legCenter+2),247,0,thigh*.95,22],[sign*(legCenter+4),275,0,thigh*.75,18],[sign*(legCenter+6),306,0,thigh*.54,13],[sign*(legCenter+6),330,1,thigh*.63,15],[sign*(legCenter+6),355,1,thigh*.45,11],[sign*(legCenter+6),383,0,7,8],[sign*(legCenter+7),395,7,8,15],[sign*(legCenter+8),400,10,7,17]],32,20);
+  }
+  surface([[0,12,0,2,2],[0,17,0,13,12],[0,28,0,19,17],[0,43,0,20,18],[0,58,0,17,17],[0,70,1,11,11],[0,79,0,10,9]],22,24);
+  return {paths,vertices,profile:p};
+}
+function updateAvatar(input=state.profile){
+  const svg=document.getElementById('meshAvatar');if(!svg)return;
+  const geometry=avatarGeometry(input);
+  // Shared coordinates preserve attachment at every measurement; no CSS scaling of body parts.
+  svg.innerHTML='<ellipse cx="0" cy="407" rx="68" ry="6" fill="#b9c9de" opacity=".15"/>'+geometry.paths.map(p=>`<path d="${p.d}" fill="none" stroke="currentColor" stroke-width="${p.kind==='ring'?.65:.7}" opacity="${p.opacity}" vector-effect="non-scaling-stroke"/>`).join('');
+  svg.dataset.height=geometry.profile.height;
+}
+function setAvatarAngle(value){avatarAngle=Number(value);updateAvatar();document.querySelectorAll('.view-button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.angle)===avatarAngle))}
+function previewProfile(){cancelAnimationFrame(avatarFrame);avatarFrame=requestAnimationFrame(()=>{const p={...state.profile};for(const k in AVATAR_LIMITS){const el=document.getElementById('f-'+k);if(el?.value&&el.validity.valid)p[k]=Number(el.value)}updateAvatar(p)})}
+
 render();
 </script>
 </body>
